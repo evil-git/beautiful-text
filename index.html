@@ -39,7 +39,7 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
-  html[data-touch] [data-tg="app"] {
+  html[data-touch] [data-tg="cv"] {
     touch-action: none;
     top: var(--tg-top, 0px) !important;
     bottom: auto !important;
@@ -93,7 +93,7 @@
     [data-tg="btn"] { padding: 6px 9px !important; font-size: 11px !important; }
   }
   @media (max-width: 720px) {
-    [data-tg="poster"] {
+    [data-tg="poster"]:not([hidden]) {
       display: flex !important;
       flex-direction: column;
       overflow-y: auto;
@@ -213,7 +213,7 @@
         <span>Density</span>
         <span data-tg="dens-val" style="color:#EDEDED">1.0×</span>
       </div>
-      <input data-tg="dens-range" type="range" min="0.5" max="1.6" step="0.1" value="1" style="width:100%;cursor:pointer">
+      <input aria-label="Plant density" data-tg="dens-range" type="range" min="0.5" max="1.6" step="0.1" value="1" style="width:100%;cursor:pointer">
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
       <button data-tg="toggle-boil" class="tg-chip" style="background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:6px 8px;border-radius:999px;cursor:pointer">Boil: On</button>
@@ -234,7 +234,7 @@
     <div data-tg="ctrls" style="display:flex;gap:6px;align-items:center">
       <div data-tg="pal" style="display:flex;gap:5px;align-items:center;padding:4px 6px;border:1px solid #3A3A3A;border-radius:999px;background:#000000"></div>
       <button data-tg="btn" data-action="toggleTune" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer">Tune</button>
-      <button data-tg="btn" data-action="shareLink" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer">Share</button>
+      <button aria-live="polite" data-tg="btn" data-action="shareLink" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer">Share</button>
       <button data-tg="btn" data-action="savePNG" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer">PNG</button>
       <button data-tg="btn" data-action="saveSVG" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer">SVG</button>
     </div>
@@ -249,7 +249,7 @@
 
       <div style="display:flex;flex-direction:column;gap:10px">
         <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Words</div>
-        <input data-tg="ptext" spellcheck="false" style="background:#000;border:1px solid #2A2A2A;border-radius:10px;color:#FFFFFF;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;padding:10px 12px;outline:none">
+        <input aria-label="Poster text" data-tg="ptext" spellcheck="false" style="background:#000;border:1px solid #2A2A2A;border-radius:10px;color:#FFFFFF;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;padding:10px 12px;outline:none">
         <button data-tg="reshuffle" style="align-self:flex-start;background:transparent;border:1px solid #2A2A2A;color:#EDEDED;font:inherit;padding:8px 12px;border-radius:999px;cursor:pointer">Regrow garden</button>
       </div>
 
@@ -277,7 +277,7 @@
         <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Export · 1080 × 1080 loop</div>
         <button data-tg="export-video" style="background:#FFFFFF;border:0;color:#000;font:inherit;font-weight:500;padding:12px 14px;border-radius:999px;cursor:pointer"></button>
         <button data-tg="export-frames" style="background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:11px 14px;border-radius:999px;cursor:pointer">PNG frames (.zip)</button>
-        <div data-tg="status" style="color:#8C8C8C;min-height:16px"></div>
+        <div role="status" data-tg="status" style="color:#8C8C8C;min-height:16px"></div>
       </div>
     </div>
 
@@ -293,7 +293,8 @@
 
   class TypeGarden {
     constructor() {
-      this.props = { boil: true, recoil: 20, density: 1, showHint: true, pollen: true, grain: true, sound: false };
+      this.reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.props = { boil: !this.reduceMotion, recoil: this.reduceMotion ? 0 : 20, density: 1, showHint: true, pollen: !this.reduceMotion, grain: true, sound: false };
       this.LIVE = { url: '', key: '' };
       this.FLOWERS = ['iris', 'fern', 'poppy', 'tulip', 'violet', 'clover', 'daisy', 'lilac', 'aster', 'peony', 'sorrel', 'yarrow', 'thistle', 'bluebell', 'foxglove', 'primrose'];
       this.TINTS = ['#FF8A00', '#E63CFF', '#7FD18B', '#9FB4FF', '#FFB7C5', '#FFE2B8', '#2FB8A6', '#FFD23F'];
@@ -664,8 +665,8 @@
         }).catch(() => {});
       }
 
-      this.vmime = typeof MediaRecorder !== 'undefined'
-        ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m))
+      this.vmime = typeof MediaRecorder !== 'undefined' && HTMLCanvasElement.prototype.captureStream
+        ? ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m))
         : null;
 
       this.buildStaticUI();
@@ -696,7 +697,7 @@
         } else if (!inPop) {
           this.el.inp.focus({ preventScroll: true });
         }
-        if (onCanvas) this.spawnFly(ev.clientX, ev.clientY);
+        if (onCanvas && !this.reduceMotion) this.spawnFly(ev.clientX, ev.clientY);
       });
 
       this.el.app.addEventListener('click', ev => {
@@ -898,7 +899,7 @@
       return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
     }
 
-    shareLink() {
+    async shareLink() {
       const u = new URL(location.href);
       const txt = this.liveText();
       if (txt) u.searchParams.set('w', txt); else u.searchParams.delete('w');
@@ -907,13 +908,19 @@
       u.searchParams.set('t', this.state.font);
       const urlStr = u.toString();
       try { history.replaceState(null, '', urlStr); } catch (e) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(urlStr).catch(() => {});
-      }
       const btn = this.el.shareBtn;
-      btn.textContent = 'Copied!';
       clearTimeout(this._shareT);
-      this._shareT = setTimeout(() => { btn.textContent = 'Share'; }, 1800);
+      btn.disabled = true;
+      try {
+        await navigator.clipboard.writeText(urlStr);
+        btn.textContent = 'Copied!';
+        this._shareT = setTimeout(() => { btn.textContent = 'Share'; }, 1800);
+      } catch {
+        btn.textContent = 'Share';
+        window.prompt('Copy your garden link', urlStr);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     syncUI() {
@@ -936,6 +943,7 @@
       this.el.tunePop.style.display = (isType && s.tuneOpen) ? 'flex' : 'none';
       this.el.tuneBtn.style.borderColor = s.tuneOpen ? curPal.C.text : '#3A3A3A';
       this.el.tuneBtn.style.color = s.tuneOpen ? curPal.C.text : '#BDBDBD';
+      this.el.poster.hidden = isType;
       this.el.poster.style.display = isType ? 'none' : 'grid';
 
       this.el.toggleBoil.textContent = `Boil: ${this.props.boil ? 'On' : 'Off'}`;
@@ -945,11 +953,14 @@
 
       for (const m of this.modeBtns) {
         const active = s.mode === m.id;
+        m.el.disabled = s.busy;
+        m.el.setAttribute('aria-pressed', String(active));
         m.el.style.background = active ? '#FFFFFF' : 'transparent';
         m.el.style.color = active ? '#000000' : '#BDBDBD';
       }
 
       const styleChip = (b, active) => {
+        b.setAttribute('aria-pressed', String(active));
         b.style.background = active ? '#1F1F1F' : 'transparent';
         b.style.borderColor = active ? '#FFFFFF' : '#2A2A2A';
         b.style.color = active ? '#FFFFFF' : '#BDBDBD';
@@ -966,6 +977,7 @@
 
       this.barSwatches.forEach((sw, i) => {
         const p = this.PAL[i], active = s.palette === i;
+        sw.el.setAttribute('aria-pressed', String(active));
         sw.el.style.borderColor = active ? curPal.C.text : (p[1] === curPal.bg ? '#3A3A3A' : 'transparent');
         sw.el.style.transform = `scale(${active ? 1.12 : 1})`;
       });
@@ -985,7 +997,9 @@
         b.style.borderColor = s.palette === i ? '#FFFFFF' : '#2A2A2A';
       });
 
-      this.el.exportVideo.disabled = s.busy;
+      // Keep every frame on the same poster settings.
+      this.el.poster.querySelectorAll('input, button').forEach(control => control.disabled = s.busy);
+      this.el.exportVideo.disabled = s.busy || !this.vmime;
       this.el.exportFrames.disabled = s.busy;
       this.el.exportVideo.textContent = this.vmime
         ? (s.busy ? 'Exporting…' : `Export ${this.vmime.includes('mp4') ? 'MP4' : 'WebM'} loop`)
@@ -1865,10 +1879,14 @@
       const now = performance.now(), dt = Math.min(64, now - (this.lt || now)); this.lt = now;
       if (this.state.mode === 'poster') {
         const c = this.el.pcv;
-        if (c && !this.state.busy) this.posterDraw(c.getContext('2d'), now - (this.pt0 || 0));
+        if (!c || !this.P || this.state.busy) return;
+        if (this.reduceMotion && this.stillPoster === this.P && this.stillPalette === this.state.palette) return;
+        this.posterDraw(c.getContext('2d'), this.reduceMotion ? this.P.T * 0.5 : now - this.pt0);
+        this.stillPoster = this.P;
+        this.stillPalette = this.state.palette;
         return;
       }
-      const k = 1 - Math.exp(-dt / 80);
+      const k = this.reduceMotion ? 1 : 1 - Math.exp(-dt / 80);
       this.Sd += (this.St - this.Sd) * k;
       this.cx += (this.ctx_ - this.cx) * k; this.cy += (this.cty - this.cy) * k;
       for (const l of this.letters) if (!l.dead && l.tx != null) { l.x += (l.tx - l.x) * k; l.y += (l.ty - l.y) * k; }
@@ -2121,7 +2139,10 @@
     }
     savePNG() {
       this.paint(performance.now(), false);
-      this.el.cv.toBlob(b => b && this.dl(b, 'garden.png'));
+      this.el.cv.toBlob(b => {
+        if (b) this.dl(b, 'garden.png');
+        else window.alert('PNG export failed. Try SVG or a smaller window.');
+      });
     }
     saveSVG() {
       const parts = [], n = v => Math.round(v * 100) / 100;
@@ -2148,39 +2169,59 @@
     fname() { return 'garden-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
     async exportVideo() {
       if (!this.vmime || this.state.busy) { this.setState({ status: 'Video export isn’t supported in this browser — use PNG frames.' }); return; }
-      const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
-      const g = c.getContext('2d'), stream = c.captureStream(0), track = stream.getVideoTracks()[0];
-      const rec = new MediaRecorder(stream, { mimeType: this.vmime, videoBitsPerSecond: 14e6 }), chunks = [];
-      rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
-      const done = new Promise(r => { rec.onstop = r; });
-      this.setState({ busy: true, status: 'Recording…' });
-      this.posterDraw(g, 0); rec.start();
-      const N = Math.round(P.T / 1000 * 30), wait = ms => new Promise(r => setTimeout(r, ms));
-      const t0 = performance.now();
-      for (let i = 0; i < N; i++) {
-        this.posterDraw(g, i * 1000 / 30);
-        if (track.requestFrame) track.requestFrame();
-        if (i % 15 === 0) this.setState({ status: `Recording ${Math.round(i / N * 100)}%` });
-        const target = t0 + (i + 1) * 1000 / 30; await wait(Math.max(0, target - performance.now()));
+      let stream, rec;
+      try {
+        const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+        const g = c.getContext('2d');
+        stream = c.captureStream(30);
+        const chunks = [];
+        rec = new MediaRecorder(stream, { mimeType: this.vmime, videoBitsPerSecond: 14e6 });
+        rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
+        let failed = false;
+        const done = new Promise(resolve => {
+          rec.onstop = resolve;
+          rec.onerror = () => { failed = true; resolve(); };
+        });
+        this.setState({ busy: true, status: 'Recording…' });
+        this.posterDraw(g, 0); rec.start();
+        const N = Math.round(P.T / 1000 * 30), wait = ms => new Promise(r => setTimeout(r, ms));
+        const t0 = performance.now();
+        for (let i = 0; i < N; i++) {
+          this.posterDraw(g, i * 1000 / 30);
+          if (failed || rec.state === 'inactive') throw new Error('Recording interrupted');
+          if (i % 15 === 0) this.setState({ status: `Recording ${Math.round(i / N * 100)}%` });
+          const target = t0 + (i + 1) * 1000 / 30; await wait(Math.max(0, target - performance.now()));
+        }
+        rec.stop(); await done;
+        if (failed || !chunks.length) throw new Error('No video');
+        const ext = this.vmime.includes('mp4') ? 'mp4' : 'webm';
+        this.dl(new Blob(chunks, { type: this.vmime.split(';')[0] }), `${this.fname()}.${ext}`);
+        this.setState({ busy: false, status: `${ext.toUpperCase()} download requested` });
+      } catch {
+        this.setState({ busy: false, status: 'Recording failed. Retry or use PNG frames.' });
+      } finally {
+        if (rec && rec.state !== 'inactive') rec.stop();
+        if (stream) stream.getTracks().forEach(track => track.stop());
       }
-      rec.stop(); await done;
-      const ext = this.vmime.includes('mp4') ? 'mp4' : 'webm';
-      this.dl(new Blob(chunks, { type: this.vmime.split(';')[0] }), `${this.fname()}.${ext}`);
-      this.setState({ busy: false, status: `Saved ${ext.toUpperCase()} · ${N} frames` });
     }
     async exportFrames() {
       if (this.state.busy) return;
-      const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
-      const g = c.getContext('2d'), N = Math.round(P.T / 1000 * 30), files = [];
-      this.setState({ busy: true, status: 'Rendering frames…' });
-      for (let i = 0; i < N; i++) {
-        this.posterDraw(g, i * 1000 / 30);
-        const b = await new Promise(r => c.toBlob(r, 'image/png'));
-        files.push({ name: `frame_${String(i + 1).padStart(4, '0')}.png`, data: new Uint8Array(await b.arrayBuffer()) });
-        if (i % 10 === 0) this.setState({ status: `Rendering ${Math.round(i / N * 100)}%` });
+      try {
+        const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+        const g = c.getContext('2d'), N = Math.round(P.T / 1000 * 30), files = [];
+        this.setState({ busy: true, status: 'Rendering frames…' });
+        for (let i = 0; i < N; i++) {
+          this.posterDraw(g, i * 1000 / 30);
+          const b = await new Promise(r => c.toBlob(r, 'image/png'));
+          if (!b) throw new Error('PNG encoding failed');
+          files.push({ name: `frame_${String(i + 1).padStart(4, '0')}.png`, data: new Uint8Array(await b.arrayBuffer()) });
+          if (i % 10 === 0) this.setState({ status: `Rendering ${Math.round(i / N * 100)}%` });
+        }
+        this.dl(this.zip(files), `${this.fname()}-frames.zip`);
+        this.setState({ busy: false, status: `Saved ${N} PNG frames · 30 fps` });
+      } catch {
+        this.setState({ busy: false, status: 'Frame export failed. Close other tabs and retry.' });
       }
-      this.dl(this.zip(files), `${this.fname()}-frames.zip`);
-      this.setState({ busy: false, status: `Saved ${N} PNG frames · 30 fps` });
     }
     zip(files) {
       const crcT = this._crcT || (this._crcT = (() => {
